@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Bash(node *)",
+      "Bash(where.exe msedge *)",
+      "Bash(C:/Program Files/Google/Chrome/Application/chrome.exe *)",
+      "Bash(where.exe chrome *)",
+      "Bash(where.exe python *)",
+      "Bash(curl *)",
+      "Bash(C:/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe *)",
+      "Bash(/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe *)",
+      "Bash(py *)",
+      "Bash(powershell *)",
+      "Bash(npx *)",
+      "Bash(npm exec *)",
+      "WebFetch(domain:127.0.0.1)",
+      "Bash(/c/Program Files/Google/Chrome/Application/chrome.exe *)",
+      "Bash(PYTHONIOENCODING=utf-8 python *)",
+      "Bash(cp \"C:/Users/12613/.claude/file-history/6253fe46-e10e-4f42-afa6-41bc296a66fb/13adf79ee97c35b7@v3\" \"C:/Users/12613/project/QQ/app.js\")",
+      "Bash(cp \"C:/Users/12613/.claude/file-history/6253fe46-e10e-4f42-afa6-41bc296a66fb/36d8dbb3392d3988@v3\" \"C:/Users/12613/project/QQ/index.html\")",
+      "Bash(cp \"C:/Users/12613/.claude/file-history/6253fe46-e10e-4f42-afa6-41bc296a66fb/3131b1197dc67dc3@v3\" \"C:/Users/12613/project/QQ/screens.js\")",
+      "Bash(cp \"C:/Users/12613/.claude/file-history/6253fe46-e10e-4f42-afa6-41bc296a66fb/315ecbcaba7c17ca@v3\" \"C:/Users/12613/project/QQ/interactions.js\")",
+      "Bash(cp \"C:/Users/12613/.claude/file-history/6253fe46-e10e-4f42-afa6-41bc296a66fb/48e7575738ba24a5@v3\" \"C:/Users/12613/project/QQ/styles.css\")"
+    ]
+  }
+}

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QQ 交互原型</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="device-frame" id="deviceFrame">
+      <div class="status-bar">
+        <span>22:44</span>
+        <div class="status-center"></div>
+        <div class="status-icons">
+          <span>5G</span>
+          <span>4G</span>
+          <span>26%</span>
+        </div>
+      </div>
+
+      <section class="screen is-active" data-screen="messages">
+        <header class="screen-header message-header">
+          <div class="profile-brief">
+            <span class="avatar avatar-lg avatar-token violet">z</span>
+            <div>
+              <h1>zeal</h1>
+              <p>在线 · 5G · 学习中</p>
+            </div>
+          </div>
+          <button class="icon-button" type="button">＋</button>
+        </header>
+
+        <div class="search-block">
+          <span>⌕</span>
+          <input type="text" placeholder="搜索" />
+        </div>
+
+        <div class="conversation-list" id="conversationList"></div>
+      </section>
+
+      <section class="screen chat-screen" data-screen="private-chat">
+        <header class="screen-header chat-header">
+          <button class="back-button" type="button" data-back="messages">‹</button>
+          <div class="chat-header-main">
+            <div class="chat-badge" id="privateBadge">9</div>
+            <div>
+              <h2 id="privateTitle">招财猫</h2>
+              <p id="privateSubtitle">在线</p>
+            </div>
+          </div>
+          <button class="icon-button compact" type="button">☰</button>
+        </header>
+
+        <div class="chat-body" id="privateChatBody"></div>
+
+        <div class="quick-menu" id="privateQuickMenu">
+          <button type="button" data-open-private-assist>问问小 Q</button>
+        </div>
+
+        <div class="drawer-scrim" id="privateAssistScrim"></div>
+        <section class="dm-assist-drawer" id="privateAssistDrawer" aria-label="问问小Q抽屉">
+          <div class="drawer-grabber"></div>
+          <div class="drawer-header">
+            <div>
+              <strong>问问小 Q</strong>
+              <p>我只会参考你主动提供的描述和聊天片段</p>
+            </div>
+            <button class="icon-button compact" id="privateAssistClose" type="button">×</button>
+          </div>
+
+          <div class="drawer-field">
+            <label for="privateAssistPrompt">描述一下现在的处境</label>
+            <textarea id="privateAssistPrompt" class="drawer-textarea" placeholder="比如：我们吵架了，我不知道怎么回"></textarea>
+          </div>
+
+          <div class="drawer-field">
+            <div class="drawer-field-head">
+              <label>引用聊天内容（可选）</label>
+              <button class="text-button" id="toggleContextPicker" type="button">+ 选择聊天片段</button>
+            </div>
+            <div class="context-chips" id="privateContextChips"></div>
+            <div class="context-picker" id="privateContextPicker"></div>
+          </div>
+
+          <div class="drawer-field">
+            <label>语气</label>
+            <div class="tone-selector" id="privateToneSelector"></div>
+          </div>
+
+          <div class="drawer-field grow-field">
+            <div class="drawer-field-head">
+              <label>建议</label>
+              <span class="subtle-copy">选中后可直接引用到输入框</span>
+            </div>
+            <div class="suggestion-list" id="privateSuggestionList"></div>
+          </div>
+
+          <div class="drawer-actions">
+            <button class="secondary-button" id="generatePrivateSuggestions" type="button">生成建议</button>
+            <button class="primary-button" id="insertPrivateSuggestion" type="button">引用至输入框</button>
+          </div>
+        </section>
+
+        <footer class="chat-toolbar qq-toolbar">
+          <div class="toolbar-icons qq-toolbar-icons">
+            <button class="toolbar-icon-button" type="button" aria-label="语音">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="3.5" width="6" height="11" rx="3"></rect>
+                <path d="M6.5 10.5a5.5 5.5 0 0 0 11 0"></path>
+                <path d="M12 16v4"></path>
+                <path d="M9 20.5h6"></path>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="相册">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect>
+                <circle cx="9" cy="10" r="1.6"></circle>
+                <path d="M5.5 16l4.2-4.3 3.3 3 2.3-2.3 3.2 3.6"></path>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="拍摄">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 7.5h2l1.3-2h3.4l1.3 2H17a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 18.5H7A2.5 2.5 0 0 1 4.5 16v-6A2.5 2.5 0 0 1 7 7.5Z"></path>
+                <circle cx="12" cy="13" r="3.2"></circle>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button toolbar-xq-button" id="privateXqTrigger" type="button" aria-label="问问小Q">
+              <svg class="toolbar-svg-icon toolbar-svg-icon-xq" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4.2c-3.3 0-5.7 2.6-5.7 6.1 0 2 0.7 3.7 1.9 4.8l-0.4 2.5 2.2-1.2c0.7 0.3 1.3 0.4 2 0.4s1.3-0.1 2-0.4l2.2 1.2-0.4-2.5c1.2-1.1 1.9-2.8 1.9-4.8 0-3.5-2.4-6.1-5.7-6.1Z"></path>
+                <circle cx="10" cy="10.1" r="0.9" fill="currentColor" stroke="none"></circle>
+                <circle cx="14" cy="10.1" r="0.9" fill="currentColor" stroke="none"></circle>
+                <path d="M9.4 12.8c0.8 0.7 1.6 1 2.6 1s1.8-0.3 2.6-1"></path>
+                <path d="M9.1 16.7l-0.8 2.1"></path>
+                <path d="M14.9 16.7l0.8 2.1"></path>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="更多">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="chat-composer qq-composer">
+            <input id="privateInput" type="text" placeholder="发送消息…" />
+            <button id="privateSend" class="send-button" type="button">发送</button>
+          </div>
+        </footer>
+      </section>
+
+      <section class="screen chat-screen" data-screen="group-chat">
+        <header class="screen-header chat-header">
+          <button class="back-button" type="button" data-back="messages">‹</button>
+          <div class="chat-header-main group-mode">
+            <div class="chat-badge" id="groupBadge">128</div>
+            <div>
+              <h2 id="groupTitle">2026PCG 校园 AI 创意群</h2>
+              <p id="groupSubtitle">128人 · 群聊</p>
+            </div>
+          </div>
+          <button class="icon-button compact" type="button">☰</button>
+        </header>
+
+        <div class="chat-body" id="groupChatBody"></div>
+
+        <button class="xq-floating-entry group-xq-entry" id="groupXqEntry" type="button" aria-label="群聊助手">
+          <img src="./xiaoq-penguin.png" alt="小Q" />
+        </button>
+
+        <aside class="group-assist-panel" id="groupAssistPanel">
+          <div class="assist-tabs" id="groupAssistTabs"></div>
+          <div class="assist-panel-body" id="groupAssistBody"></div>
+        </aside>
+
+        <footer class="chat-toolbar qq-toolbar group-toolbar">
+          <div class="chat-composer qq-composer group-composer-row">
+            <input id="groupInput" type="text" placeholder="发送群消息…" />
+            <button id="groupSend" class="send-button" type="button">发送</button>
+          </div>
+          <div class="toolbar-icons qq-toolbar-icons group-toolbar-icons" aria-label="群聊工具栏">
+            <button class="toolbar-icon-button" type="button" aria-label="语音">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="3.5" width="6" height="11" rx="3"></rect>
+                <path d="M6.5 10.5a5.5 5.5 0 0 0 11 0"></path>
+                <path d="M12 16v4"></path>
+                <path d="M9 20.5h6"></path>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="相册">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect>
+                <circle cx="9" cy="10" r="1.6"></circle>
+                <path d="M5.5 16l4.2-4.3 3.3 3 2.3-2.3 3.2 3.6"></path>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="拍摄">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 7.5h2l1.3-2h3.4l1.3 2H17a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 18.5H7A2.5 2.5 0 0 1 4.5 16v-6A2.5 2.5 0 0 1 7 7.5Z"></path>
+                <circle cx="12" cy="13" r="3.2"></circle>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="表情">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8"></circle>
+                <path d="M9 14.2c0.8 1 1.8 1.5 3 1.5s2.2-0.5 3-1.5"></path>
+                <path d="M9 10h0.01"></path>
+                <path d="M15 10h0.01"></path>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="更多">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <section class="screen chat-screen companion-chat-screen" data-screen="companion-chat">
+        <header class="screen-header chat-header">
+          <button class="back-button" type="button" data-back="messages">‹</button>
+          <div class="chat-header-main">
+            <div>
+              <h2>小 Q</h2>
+              <p>在线</p>
+            </div>
+          </div>
+          <button class="icon-button compact" type="button">☰</button>
+        </header>
+
+        <div class="chat-body companion-body" id="companionChatBody"></div>
+
+        <footer class="chat-toolbar qq-toolbar">
+          <div class="toolbar-icons qq-toolbar-icons">
+            <button class="toolbar-icon-button" type="button" aria-label="语音">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="3.5" width="6" height="11" rx="3"></rect>
+                <path d="M6.5 10.5a5.5 5.5 0 0 0 11 0"></path>
+                <path d="M12 16v4"></path>
+                <path d="M9 20.5h6"></path>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="相册">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect>
+                <circle cx="9" cy="10" r="1.6"></circle>
+                <path d="M5.5 16l4.2-4.3 3.3 3 2.3-2.3 3.2 3.6"></path>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="拍摄">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 7.5h2l1.3-2h3.4l1.3 2H17a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 18.5H7A2.5 2.5 0 0 1 4.5 16v-6A2.5 2.5 0 0 1 7 7.5Z"></path>
+                <circle cx="12" cy="13" r="3.2"></circle>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="表情">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8"></circle>
+                <path d="M9 14.2c0.8 1 1.8 1.5 3 1.5s2.2-0.5 3-1.5"></path>
+                <path d="M9 10h0.01"></path>
+                <path d="M15 10h0.01"></path>
+              </svg>
+            </button>
+            <button class="toolbar-icon-button" type="button" aria-label="更多">
+              <svg class="toolbar-svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="chat-composer qq-composer">
+            <input id="companionInput" type="text" placeholder="发送消息…" />
+            <button id="companionSend" class="send-button" type="button">发送</button>
+          </div>
+        </footer>
+      </section>
+
+      <section class="screen moments-screen" data-screen="moments">
+        <header class="screen-header moments-header">
+          <div class="profile-brief">
+            <img class="avatar avatar-lg" src="../assets/734e58aaf6ffe43e95aba7053ab501c2.jpg" alt="头像" />
+            <div>
+              <h1>动态</h1>
+            </div>
+          </div>
+          <div class="header-actions moments-actions">
+            <button class="icon-button compact" type="button">◔</button>
+            <button class="icon-button compact" type="button">⌘</button>
+          </div>
+        </header>
+
+        <div class="moments-panel">
+          <div class="search-block search-large moments-search">
+            <span>⌕</span>
+            <input type="text" placeholder="搜索" />
+          </div>
+
+          <div class="moments-entry-list">
+            <button class="feature-card flat" type="button" data-open-screen="qzone">
+              <div class="feature-icon star">✦</div>
+              <div class="feature-copy">
+                <strong>空间动态</strong>
+              </div>
+              <span class="feature-arrow">›</span>
+            </button>
+
+            <button class="feature-card flat" type="button">
+              <div class="feature-icon spark">◌</div>
+              <div class="feature-copy">
+                <strong>脑洞秀</strong>
+              </div>
+              <span class="feature-arrow">›</span>
+            </button>
+
+            <button class="feature-card flat separated" type="button">
+              <div class="feature-icon leaf">⌘</div>
+              <div class="feature-copy">
+                <strong>QQ 经典农场</strong>
+              </div>
+              <span class="feature-arrow">›</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen qzone-screen" id="qzoneScreen" data-screen="qzone">
+        <div class="qzone-cover">
+          <div class="qzone-topbar">
+            <button class="glass-button" type="button" data-back="moments">‹</button>
+            <div class="qzone-top-actions">
+              <button class="glass-button" type="button">◌</button>
+              <button class="glass-button" type="button">⚙</button>
+            </div>
+          </div>
+          <div class="qzone-profile">
+            <span class="avatar avatar-xl avatar-token violet">z</span>
+            <div>
+              <h2>zeal</h2>
+              <p>访客总量 5.5 万</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="qzone-shortcuts">
+          <button type="button" data-open-screen="qzone-compose"><span>◔</span><em>说说</em></button>
+          <button type="button"><span>◫</span><em>日志</em></button>
+          <button type="button"><span>▣</span><em>相册</em></button>
+          <button type="button"><span>◰</span><em>留言</em></button>
+          <button type="button"><span>☰</span><em>更多</em></button>
+        </div>
+
+        <div class="qzone-compose">
+          <input type="text" placeholder="分享新鲜事..." />
+          <div>
+            <span>◔</span>
+            <span>AD</span>
+          </div>
+        </div>
+
+        <div class="qzone-feed" id="qzoneFeed"></div>
+        <button class="xq-floating-entry qzone-xq-entry" id="qzoneXqEntry" type="button" aria-label="空间互动助手"><img src="./xiaoq-penguin.png" alt="小Q" /></button>
+
+        <section class="qzone-assist-popup" id="qzoneAssistPopup">
+          <div class="qzone-assist-body" id="qzoneAssistBody"></div>
+        </section>
+      </section>
+
+      <section class="screen qzone-compose-screen" data-screen="qzone-compose">
+        <header class="screen-header qzone-compose-header">
+          <button class="qzone-compose-cancel" type="button" data-back="qzone">取消</button>
+          <h2>写说说</h2>
+          <div class="qzone-compose-header-actions">
+            <button class="qzone-compose-tag" type="button">QQ脑洞秀</button>
+            <button class="qzone-compose-submit" type="button">发表</button>
+          </div>
+        </header>
+
+        <div class="qzone-compose-body">
+          <section class="qzone-compose-card">
+            <textarea id="qzoneComposeInput" class="qzone-compose-textarea" placeholder="分享新鲜事..."></textarea>
+            <div class="qzone-compose-media-grid" id="qzoneComposeMediaGrid"></div>
+            <div class="qzone-compose-meta-row">
+              <button class="qzone-compose-chip" type="button">@ 好友</button>
+              <button class="qzone-compose-chip" type="button">◌ 添加标签</button>
+              <button class="qzone-compose-chip" type="button">◎ 所在位置</button>
+              <button class="qzone-compose-xq-entry" id="qzoneComposeXqEntry" type="button" aria-label="小Q帮写">
+                <img src="./xiaoq-penguin.png" alt="小Q" />
+                <span id="qzoneComposeXqLabel">小Q帮写</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="qzone-compose-settings-card">
+            <button class="qzone-setting-row is-link" type="button">
+              <div class="qzone-setting-main">
+                <span class="qzone-setting-icon">◉</span>
+                <strong>权限设置</strong>
+              </div>
+              <span class="qzone-setting-value">所有人可见 ›</span>
+            </button>
+            <button class="qzone-setting-row is-link" type="button">
+              <div class="qzone-setting-main">
+                <span class="qzone-setting-icon">⚙</span>
+                <strong>发表设置</strong>
+              </div>
+              <span class="qzone-setting-value">›</span>
+            </button>
+          </section>
+        </div>
+
+        <div class="drawer-scrim" id="qzoneComposeAssistScrim"></div>
+        <section class="qzone-compose-assist-panel" id="qzoneComposeAssistPanel" aria-label="小Q陪写说说">
+          <div class="drawer-grabber"></div>
+          <div class="qzone-compose-assist-head" id="qzoneComposeAssistHead"></div>
+          <div class="qzone-compose-assist-tabs" id="qzoneComposeAssistTabs"></div>
+          <div class="qzone-compose-assist-body" id="qzoneComposeAssistBody"></div>
+          <div class="qzone-compose-assist-actions" id="qzoneComposeAssistActions"></div>
+        </section>
+      </section>
+      <nav class="global-nav" id="globalNav">
+        <button class="nav-item active" type="button" data-open-screen="messages" aria-label="消息">
+          <span class="nav-icon nav-icon-message">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7.5 18.5 5 20l.8-3.1A7.4 7.4 0 0 1 4.5 12c0-4.1 3.4-7.5 7.5-7.5h.2c4 0 7.3 3.3 7.3 7.5s-3.3 7.5-7.3 7.5H7.5Z"></path>
+            </svg>
+            <span class="nav-badge">2</span>
+          </span>
+          <span class="nav-label">消息</span>
+        </button>
+        <button class="nav-item muted" type="button" aria-label="频道">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4 7 20"></path>
+              <path d="M17 4 15 20"></path>
+              <path d="M4.5 9.5h15"></path>
+              <path d="M3.5 15.5h15"></path>
+            </svg>
+          </span>
+          <span class="nav-label">频道</span>
+        </button>
+        <button class="nav-item muted" type="button" aria-label="联系人">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.2"></circle>
+              <path d="M5.5 18.5c1.2-3 4-4.8 6.5-4.8s5.3 1.8 6.5 4.8"></path>
+            </svg>
+          </span>
+          <span class="nav-label">联系人</span>
+        </button>
+        <button class="nav-item" type="button" data-open-screen="moments" aria-label="动态">
+          <span class="nav-icon nav-icon-filled">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5.2 13.6 9l4.2.3-3.2 2.5 1.1 4-3.5-2.2-3.5 2.2 1.1-4-3.2-2.5 4.2-.3Z"></path>
+            </svg>
+          </span>
+          <span class="nav-label">动态</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="screens.js"></script>
+  <script src="interactions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
